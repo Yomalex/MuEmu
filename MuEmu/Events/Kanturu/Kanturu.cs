@@ -565,7 +565,7 @@ namespace MuEmu.Events.Kanturu
 
         public const int MaxPlayers = 15;
 
-        public Kanturu()
+        public Kanturu(string _root)
             : base(TimeSpan.FromDays(1), TimeSpan.FromMinutes(2), TimeSpan.FromHours(1))
         {
             _logger = Log.ForContext(Constants.SourceContextPropertyName, nameof(Kanturu));
@@ -574,7 +574,7 @@ namespace MuEmu.Events.Kanturu
             _battleOfNightmare = new KanturuBattleOfNightmare(this);
             _towerOfRefinement = new KanturuTowerOfRefinement(this);
 
-            _info = ResourceLoader.XmlLoader<KanturuStagesDto>("./Data/Monsters/KanturuMonsterSet.xml");
+            _info = ResourceLoader.XmlLoader<KanturuStagesDto>(_root + "Monsters/KanturuMonsterSet.xml");
         }
 
         public override void Initialize()

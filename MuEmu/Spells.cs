@@ -440,7 +440,7 @@ namespace MuEmu
                     break;
                 case SkillStates.Defense:
                     buff.DefenseAdd = source.EnergyTotal / 8;
-                    buff.manaSourceDecrease = buff.DefenseAdd;
+                    buff.manaSourceDecrease = buff.DefenseAdd * 0.1f;
                     break;
                 case SkillStates.Attack:
                     buff.AttackAdd = source.EnergyTotal / 7;

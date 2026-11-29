@@ -20,6 +20,7 @@ namespace MU.DataBase
         public byte Source { get; set; }
 
         public int? CharacterId { get; set; }
+        [Column(TypeName = "INT(11) UNSIGNED")]
         public uint Auth { get; set; }
         //public uint ItemGUID { get; set; }
 

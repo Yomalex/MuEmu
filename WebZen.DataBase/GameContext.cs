@@ -12,7 +12,7 @@ namespace MuEmu.Entity
         private static readonly LoggerFactory ChangeTrackingAndSqlConsoleLoggerFactory
             = new LoggerFactory(new[] {
                 new SerilogLoggerProvider (Log.ForContext(Constants.SourceContextPropertyName, nameof(GameContext)), true)
-            }, new LoggerFilterOptions().AddFilter((str, level) => str.Contains("Command") && level == LogLevel.Error));
+            }, new LoggerFilterOptions().AddFilter((str, level) => /*str.Contains("Command") &&*/ level == LogLevel.Error));
         public static string ConnectionString;
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -25,113 +25,33 @@ namespace MuEmu.Entity
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<AccountDto>()
-                .HasMany(x => x.Characters)
-                .WithOne(y => y.Account);
+            modelBuilder.Entity<AccountDto>().HasMany(x => x.Characters).WithOne(y => y.Account);
+            modelBuilder.Entity<AccountDto>().HasMany(x => x.CashShopInventory).WithOne(y => y.Account);
+            modelBuilder.Entity<AccountDto>().Navigation(x => x.Characters).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
+            modelBuilder.Entity<AccountDto>().Navigation(x => x.CashShopInventory).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
 
-            modelBuilder.Entity<AccountDto>()
-                .Navigation(x => x.Characters)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
+            modelBuilder.Entity<CharacterDto>().HasOne(x => x.Account).WithMany(y => y.Characters).HasForeignKey(z => z.AccountId).HasConstraintName("FK_Character_Account");
+            modelBuilder.Entity<CharacterDto>().HasMany(x => x.Quests).WithOne(y => y.Character).HasForeignKey(z => z.CharacterId).HasConstraintName("FK_Character_Quests");
+            modelBuilder.Entity<CharacterDto>().HasMany(x => x.Spells).WithOne(y => y.Character).HasForeignKey(z => z.CharacterId).HasConstraintName("FK_Character_Spells");
+            modelBuilder.Entity<CharacterDto>().HasMany(x => x.Friends).WithOne(y => y.Character).HasForeignKey(z => z.CharacterId).HasConstraintName("FK_Character_Friends");
+            modelBuilder.Entity<CharacterDto>().HasOne(x => x.Gens).WithOne(y => y.Character).HasForeignKey<GensDto>(x => x.CharacterId).HasConstraintName("FK_Character_Gens");
+            modelBuilder.Entity<CharacterDto>().HasOne(x => x.BloodCastle).WithOne(y => y.Character);
+            modelBuilder.Entity<CharacterDto>().HasOne(x => x.MuBotCfg).WithOne().HasForeignKey<MuBotCfgDto>(x => x.CharacterId).HasConstraintName("FK_Character_MuBotCfg");
 
-            modelBuilder
-                .Entity<CharacterDto>()
-                .HasOne(x => x.Account)
-                .WithMany(y => y.Characters);
+            modelBuilder.Entity<CharacterDto>().Navigation(x => x.Spells).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
+            modelBuilder.Entity<CharacterDto>().Navigation(x => x.Gens).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
+            modelBuilder.Entity<CharacterDto>().Navigation(x => x.BloodCastle).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
 
-            modelBuilder.Entity<CharacterDto>()
-                .HasMany(x => x.Quests)
-                .WithOne(y => y.Character);
+            modelBuilder.Entity<GuildDto>().HasMany(x => x.MembersInfo).WithOne(y => y.Guild);
+            modelBuilder.Entity<GuildDto>().Navigation(x => x.MembersInfo).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
 
-            modelBuilder.Entity<CharacterDto>()
-                .HasMany(x => x.Spells)
-                .WithOne(y => y.Character);
+            modelBuilder.Entity<GuildMemberDto>().HasOne(x => x.Guild).WithMany(y => y.MembersInfo);
+            modelBuilder.Entity<GuildMemberDto>().HasOne(x => x.Memb).WithOne();
+            modelBuilder.Entity<GuildMemberDto>().Navigation(x => x.Guild).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
+            modelBuilder.Entity<GuildMemberDto>().Navigation(x => x.Memb).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
 
-            /*modelBuilder.Entity<CharacterDto>()
-                .HasMany(x => x.Items)
-                .WithOne(y => y.Character); */
-
-             modelBuilder.Entity<CharacterDto>()
-                 .HasMany(x => x.Friends)
-                 .WithOne(y => y.Character);
-
-            modelBuilder.Entity<CharacterDto>()
-                .HasOne(x => x.Gens)
-                .WithOne(y => y.Character);
-
-            modelBuilder.Entity<CharacterDto>()
-                .HasOne(x => x.BloodCastle)
-                .WithOne(y => y.Character);
-
-            modelBuilder.Entity<AccountDto>()
-                .HasMany(x => x.CashShopInventory)
-                .WithOne(y => y.Account);
-
-            modelBuilder.Entity<CharacterDto>()
-                .Navigation(x => x.Spells)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
-
-            modelBuilder.Entity<CharacterDto>()
-                .Navigation(x => x.Gens)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
-
-            modelBuilder.Entity<CharacterDto>()
-                .Navigation(x => x.BloodCastle)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
-
-            modelBuilder.Entity<AccountDto>()
-                .Navigation(x => x.CashShopInventory)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
-
-            /*modelBuilder.Entity<CharacterDto>()
-                .Navigation(x => x.GremoryCases)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();*/
-
-            //modelBuilder.Entity<ItemDto>()
-            //    .HasOne(x => x.Account)
-            //    .WithMany();
-
-            modelBuilder.Entity<GuildDto>()
-                .HasMany(x => x.MembersInfo)
-                .WithOne(y => y.Guild);
-
-            modelBuilder.Entity<GuildDto>()
-                .Navigation(x => x.MembersInfo)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
-
-            modelBuilder.Entity<GuildMemberDto>()
-                .HasOne(x => x.Guild)
-                .WithMany(y => y.MembersInfo);
-
-            modelBuilder.Entity<GuildMemberDto>()
-                .HasOne(x => x.Memb)
-                .WithOne();
-
-            modelBuilder.Entity<GuildMemberDto>()
-                .Navigation(x => x.Guild)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
-
-            modelBuilder.Entity<GuildMemberDto>()
-                .Navigation(x => x.Memb)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
-
-            modelBuilder.Entity<GuildMatchingDto>()
-                .Navigation(x => x.Guild)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
-
-            modelBuilder.Entity<GuildMatchingJoinDto>()
-                .Navigation(x => x.Character)
-                .UsePropertyAccessMode(PropertyAccessMode.Property)
-                .AutoInclude();
+            modelBuilder.Entity<GuildMatchingDto>().Navigation(x => x.Guild).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
+            modelBuilder.Entity<GuildMatchingJoinDto>().Navigation(x => x.Character).UsePropertyAccessMode(PropertyAccessMode.Property).AutoInclude();
         }
 
         public DbSet<AccountDto> Accounts { get; set; }
@@ -149,6 +69,7 @@ namespace MuEmu.Entity
         public DbSet<MasterInfoDto> MasterLevel { get; set; }
         public DbSet<GremoryCaseDto> GremoryCase { get; set; }
         public DbSet<HuntingDto> HuntingRecords { get; set; }
+        public DbSet<MuBotCfgDto> MuBotCfgs { get; set; }
         public DbSet<GensDto> Gens { get; set; }
         public DbSet<BloodCastleDto> BloodCastles { get; set; }
         public DbSet<GuildMatchingDto> GuildMatching { get; set; }

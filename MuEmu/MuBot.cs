@@ -1,4 +1,5 @@
-﻿using MU.Network.Game;
+﻿using MU.DataBase;
+using MU.Network.Game;
 using MuEmu.Network.GameServices;
 using MuEmu.Resources.Map;
 using MuEmu.Util;
@@ -20,32 +21,27 @@ namespace MuEmu
         public Player Player { get; private set; }
         public CMUBotData Configuration { get; internal set; }
 
-        public MuBot(Player player)
+        public MuBot(Player player, MuBotCfgDto cfg)
         {
             Player = player;
             Player.Character.CharacterDie += Character_CharacterDie;
             Player.OnStatusChange += Player_OnStatusChange;
+
+            Configuration = new CMUBotData { Data = cfg?.Data };
         }
 
-        private void Player_OnStatusChange(object sender, EventArgs e)
-        {
-            Enable(false);
-        }
-
-        private void Character_CharacterDie(object sender, EventArgs e)
-        {
-            Enable(false);
-        }
+        private void Player_OnStatusChange(object sender, EventArgs e) => Enable(false);
+        private void Character_CharacterDie(object sender, EventArgs e) => Enable(false);
 
         public void Enable(bool state = true)
         {
             _start = DateTime.Now;
 
             if (!_state && state)
-                Player.Character.HuntingRecord.Start();
+                Player.Character?.HuntingRecord.Start();
 
             if (_state && !state)
-                Player.Character.HuntingRecord.Save();
+                Player.Character?.HuntingRecord.Save();
 
             _state = state;
 
@@ -61,8 +57,7 @@ namespace MuEmu
             if (!_state)
                 return;
 
-            var time = DateTime.Now - _start;
-            var minutes = (int)time.TotalMinutes;
+            var minutes = TotalMinutes;
 
             if (minutes <= 0 || (minutes % 5) != 0)
                 return;
@@ -80,6 +75,12 @@ namespace MuEmu
                 Money = money,
                 usTime = (ushort)minutes
             });
+        }
+
+        public void SendConfiguration()
+        {
+            if(Configuration != null && Configuration.Data != null)
+                _ = Player.Session.SendAsync(Configuration);
         }
     }
 }

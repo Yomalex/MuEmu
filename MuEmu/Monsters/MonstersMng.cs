@@ -108,6 +108,9 @@ namespace MuEmu.Monsters
 
         public void LoadSetBase(string file)
         {
+            Monsters.Clear();
+            Program.GoldenInvasionManager.Clear();
+
             XmlMonsterSetBase xml = null;
             if (File.Exists(file + ".xml"))
             {

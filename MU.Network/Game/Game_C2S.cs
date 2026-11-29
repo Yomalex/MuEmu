@@ -979,9 +979,9 @@ namespace MU.Network.Game
     [WZContract(LongMessage = true)]
     public class CMUBotData : IGameMessage
     {
-        /*[WZMember(0, typeof(BinarySerializer), 257)]
-        public byte[] Data { get; set; }*/
-        [WZMember(0)] public byte Data0 { get; set; }
+        [WZMember(0, typeof(BinarySerializer), 257)]
+        public byte[] Data { get; set; } = new byte[257];
+        /*[WZMember(0)] public byte Data0 { get; set; }
         [WZMember(1)] public OptainingFlags OptainingFlags { get; set; }
         [WZMember(2)] public byte Data2 { get; set; }
         [WZMember(3)] public byte OPDelayTime { get; set; }
@@ -1067,7 +1067,7 @@ namespace MU.Network.Game
                 Data2 &= 0x0F;
                 Data2 |= (byte)(value<<4);
             }
-        }
+        }*/
     }
 
     [WZContract]

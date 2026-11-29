@@ -167,7 +167,6 @@ namespace MuEmu
 
                 _durability = value;
                 OnDurabilityChange(false); 
-                OnChange();
             }
         }
         public byte DurabilityBase => GetDurabilityBase();

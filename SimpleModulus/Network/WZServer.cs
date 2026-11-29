@@ -94,6 +94,7 @@ namespace WebZen.Network
             var messages = new List<object>();
             short serial = 0;
             long TotalRecv = 0;
+            int readed = 0;
             byte type = 0x00;
 
             try
@@ -111,8 +112,7 @@ namespace WebZen.Network
                 {
                     received.Write(@in, 0, (int)TotalRecv);
                     received.Seek(0, SeekOrigin.Begin);
-                    int readed = 0;
-                    received.SetLength(1024);
+                    received.SetLength(Math.Min(2048, Math.Max(1024, TotalRecv)));
                     do
                     {
                         if (SimpleStream)
@@ -149,7 +149,7 @@ namespace WebZen.Network
                 }
             }catch(Exception e)
             {
-                Logger.Error(e, $"packet decode pSize:{TotalRecv} pType:{type:X}");
+                Logger.Error(e, $"packet decode pSize:{TotalRecv} pType:{type:X} readed {readed}");
                 sender.Disconnect();
                 return;
             }

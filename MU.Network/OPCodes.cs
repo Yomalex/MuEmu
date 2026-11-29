@@ -334,6 +334,7 @@ namespace MU.Network
         MagicAttack = 0xFF19,
         Teleport = 0xFF1C,
         MagicDuration = 0xFF1E,
+        MagicDurationS6Eng = 0xFFDB,
         ViewPortMCall = 0xFF1F,
         ViewPortItemCreate = 0xFF20,
         ViewPortItemDestroy = 0xFF21,

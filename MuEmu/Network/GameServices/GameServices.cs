@@ -332,6 +332,8 @@ namespace MuEmu.Network.GameServices
                 case PointAdd.Strength:
                     if (@char.Strength + 1 > short.MaxValue) goto refuse;
                     @char.Strength++;
+                    msg.MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield);
+                    msg.MaxStamina = (ushort)Util.Util.flatStat(@char.MaxStamina);
                     break;
                 case PointAdd.Agility:
                     if (@char.Agility + 1 > short.MaxValue) goto refuse;
@@ -340,16 +342,21 @@ namespace MuEmu.Network.GameServices
                 case PointAdd.Vitality:
                     if (@char.Vitality + 1 > short.MaxValue) goto refuse;
                     msg.MaxLifeAndMana = (ushort)Util.Util.flatStat(@char.MaxHealth);
+                    msg.MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield);
+                    msg.MaxStamina = (ushort)Util.Util.flatStat(@char.MaxStamina);
                     @char.Vitality++;
                     break;
                 case PointAdd.Energy:
                     if (@char.Energy + 1 > short.MaxValue) goto refuse;
                     @char.Energy++;
                     msg.MaxLifeAndMana = (ushort)Util.Util.flatStat(@char.MaxMana);
+                    msg.MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield);
+                    msg.MaxStamina = (ushort)Util.Util.flatStat(@char.MaxStamina);
                     break;
                 case PointAdd.Command:
                     if (@char.Command + 1 <= short.MaxValue) goto refuse;
                     @char.Command++;
+                    msg.MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield);
                     break;
             }
             @char.LevelUpPoints--;
@@ -374,7 +381,7 @@ namespace MuEmu.Network.GameServices
 
             var Source = inv.Get(message.Source);
 
-            Logger.Debug("CUseItem Source:{0} Target:{1} Type:{2} ItemSource:{3}", message.Source, message.Dest, message.Type, Source);
+            Logger.Debug("CUseItem Source:{0} Target:{1} Type:{2} ItemSource:{3} Skill:{4}", message.Source, message.Dest, message.Type, Source, Source.BasicInfo.Skill);
 
             if (Source.BasicInfo.Skill != Spell.None)
             {
@@ -690,6 +697,9 @@ namespace MuEmu.Network.GameServices
                         await inv.Delete(message.Dest);
                         inv.Add(LostMap);
                     }
+                    break;
+                default:
+                    @char.HPorSDChanged(RefillInfo.Update);
                     break;
             }
         }
@@ -1818,7 +1828,7 @@ namespace MuEmu.Network.GameServices
             var muhelper = session.Player.Character.MuHelper;
             muhelper.Configuration = message;
 
-            Logger.Debug(message.ToString());
+            //Logger.Debug(message.ToString());
             //message.Data[0x01]: 0x08: Jewel/Gem, 0x40: Zen, 0x10: Set Item, 0x20: Excellent Item, 0x80: Add Extra Item
             //message.Data[0x02]: 0x01-0x08: hunting Range, 0x10-0x80: Optaining Range
             //message.Data[0x04-0x05]: Basic Skill

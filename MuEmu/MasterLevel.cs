@@ -60,10 +60,10 @@ namespace MuEmu
             }
         }
         public Character Character { get; private set; }
-        public static void Initialize()
+        public static void Initialize(string _root)
         {
             if (MasterSkillTree == null)
-                MasterSkillTree = Resources.ResourceLoader.XmlLoader<MasterSkillTreeDto>($"./Data/MasterLevel/MasterSkillTree_{Program.Season}.xml");
+                MasterSkillTree = Resources.ResourceLoader.XmlLoader<MasterSkillTreeDto>($"{_root}MasterLevel/MasterSkillTree_{Program.Season}.xml");
 
             var skillClear = MasterSkillTree.Trees.SelectMany(x => x.Skill).Where(x => string.IsNullOrEmpty(x.Ecuation));
             var skillSets = MasterSkillTree.Trees.SelectMany(x => x.Skill).Where(x => !string.IsNullOrEmpty(x.Ecuation));

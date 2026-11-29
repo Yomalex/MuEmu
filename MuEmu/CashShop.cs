@@ -11,7 +11,6 @@ using System.Linq;
 using MU.Resources;
 using MU.Network;
 using MuEmu.Entity;
-using ZstdNet;
 
 namespace MuEmu
 {

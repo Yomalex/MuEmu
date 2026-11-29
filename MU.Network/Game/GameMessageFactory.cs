@@ -149,7 +149,7 @@ namespace MU.Network.Game
                     Register<CTeleport>(GameOpCode.Teleport);
                     Register<CMagicDuration>(GameOpCode.MagicDuration);
                     Register<CPositionSet>(GameOpCode.Position9Eng);
-                    Register<CBeattack>(GameOpCode.Position);
+                    Register<CBeattack>(GameOpCode.MagicDurationS6Eng);
                     Register<SMagicAttack>(GameOpCode.MagicAttack);
                     Register<SMagicDuration>(GameOpCode.MagicDuration);
                     Register<CMoveEng>(GameOpCode.MoveEng);

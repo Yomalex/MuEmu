@@ -63,9 +63,9 @@ namespace MU.DataBase
         [Column(TypeName = "SMALLINT(5)")]
         public ushort Command { get; set; }
 
-        [Column(TypeName = "INT(11)")]
+        [Column(TypeName = "INT(11) UNSIGNED")]
         public uint Money { get; set; }
-        [Column(TypeName = "INT(11)")]
+        [Column(TypeName = "INT(11) UNSIGNED")]
         public uint Ruud { get; set; }
 
         public byte ExpandedInventory { get; set; }
@@ -95,6 +95,7 @@ namespace MU.DataBase
         public MasterInfoDto MasterInfo { get; set; } = new MasterInfoDto { Experience = 0, Level = 1, Points = 0 };
 
         public FavoritesDto Favorites { get; set; } = new FavoritesDto();
+        public MuBotCfgDto MuBotCfg { get; set; } = new MuBotCfgDto();
 
         public int AccountId { get; set; }
         public AccountDto Account { get; set; }

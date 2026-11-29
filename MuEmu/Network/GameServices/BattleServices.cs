@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using WebZen.Handlers;
@@ -406,22 +407,8 @@ namespace MuEmu.Network.GameServices
             await session.SendAsync(msgdef);
             session.Player.SendV2Message(msgdef);
 
-            var dir = (message.Dir & 0xF0) >> 4;
-            var dis = (message.Dir & 0x0F);
+            var angle = message.Dir * 1.411764705882352941 + 90.0;
 
-            var dirs = new List<Point>
-            {
-                new Point(-1,-1),
-                new Point(0, -1),
-                new Point(1, -1),
-
-                new Point(1, 0),
-                new Point(1, 1),
-                new Point(0, 1),
-
-                new Point(-1, 1),
-                new Point(-1, 0)
-            };
             DamageType type = DamageType.Regular;
             int attack = 0;
             Point pos = new Point();
@@ -461,6 +448,30 @@ namespace MuEmu.Network.GameServices
 
             switch (message.MagicNumber)
             {
+                case Spell.Triple_Shot:
+                    {
+                        var sameDir = (Point charPos, Point mobPos, double dir) =>
+                        {
+                            var dis = mobPos.Substract(@char.Position).Length();
+                            var x = charPos.X + dis * Math.Cos(dir);
+                            var y = charPos.Y + dis * Math.Sin(dir);
+
+                            return mobPos.Substract(new Point((byte)x, (byte)y)).Length()  < 4;
+                        };
+                        var mvpcopy = @char.MonstersVP.Select(x => (MonstersMng
+                            .Instance
+                            .GetMonster(x)))
+                            .Where(x => sameDir(@char.Position,x?.Position??new Point(), angle))
+                            .ToList();
+
+                        foreach (var mob in mvpcopy)
+                        {
+                            attack = @char.SkillAttack(magic, out type) - mob.Defense;
+                            var eDmg = await @char.PentagramAttack(mob);
+                            await mob.GetAttacked(@char.Player, attack, type, eDmg);
+                        }
+                    }
+                    break;
                 case Spell.Earthshake:
                     {
                         var mvpcopy = @char.MonstersVP.Select(x => (MonstersMng
@@ -646,6 +657,7 @@ namespace MuEmu.Network.GameServices
         public async Task CBeattack(GSSession session, CBeattack message)
         {
             var spell = ResourceCache.Instance.GetSkills()[message.MagicNumber];
+            var @char = session.Player.Character;
 
             var mobList = from id in message.Beattack
                           select MonstersMng.Instance.GetMonster(id.Number);
@@ -654,11 +666,27 @@ namespace MuEmu.Network.GameServices
                              where mob.MapID == session.Player.Character.MapID && spell.Distance >= mob.Position.Substract(message.Position).LengthSquared()
                              select mob;
 
+            if ((spell.Number == Spell.Triple_Shot ||
+                spell.Number == Spell.Penetration ||
+                spell.Number == Spell.IceArrow ||
+                spell.Number == Spell.MultiShot))
+            {
+                if (@char.Inventory.Arrows == null)
+                    return;
+
+                if(@char.Spells.BufActive(SkillStates.InfinityArrow) == false)
+                    @char.Inventory.Arrows.Durability -= (byte)Math.Max(0,mobInRange.Count());
+
+                if(@char.Inventory.Arrows.Durability == 0)
+                    await @char.Inventory.Delete(@char.Inventory.Arrows);
+            }
+
             foreach (var mob in mobInRange)
             {
+
                 DamageType dmgType;
-                var dmg = session.Player.Character.MagicAttack(spell, out dmgType) - mob.Defense;
-                var eDmg = await session.Player.Character.PentagramAttack(mob);
+                var dmg = @char.MagicAttack(spell, out dmgType) - mob.Defense;
+                var eDmg = await @char.PentagramAttack(mob);
                 await mob.GetAttacked(session.Player, dmg, dmgType, eDmg);
             }
         }

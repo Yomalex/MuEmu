@@ -317,6 +317,8 @@ namespace MuEmu.Network
                 charDto.Account = (from a in db.Accounts
                                    where a.AccountId == charDto.AccountId
                                    select a).Single();
+
+                charDto.MuBotCfg = db.MuBotCfgs.SingleOrDefault(x => x.CharacterId == charDto.CharacterId);
             }
 
             if (@charDto == null)

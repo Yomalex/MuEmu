@@ -424,7 +424,7 @@ namespace WebZen.Network
                 }
                 else
                 {
-                    data.Write(BitConverter.GetBytes((byte)data.Length), 0, 1);
+                    data.Write([(byte)data.Length], 0, 1);
                 }
                 res = data.ToArray();
 

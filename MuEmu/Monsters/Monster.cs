@@ -233,6 +233,7 @@ namespace MuEmu.Monsters
                 var tot = dmg + eDmg;
                 dmg = (int)(dmg * Life / tot);
                 eDmg = (int)(eDmg * Life / tot);
+                DeadlyDmg = Util.Util.flatStat(Life);
                 Life = 0;
             }
             else
@@ -406,14 +407,14 @@ namespace MuEmu.Monsters
             }
             if (_monsterState == MonsterState.Idle)
             {
-                var possibleTarget1 = from plr in ViewPort
+                var possibleTarget1 = (from plr in ViewPort
                                      let dist = Distance(plr.Character?.Position ?? new Point(), Position)
                                      where dist <= Info.ViewRange
                                      orderby dist ascending
-                                     select plr;
+                                     select plr).ToList();
                 var possibleTarget2 = DamageSum
                     .Where(x => possibleTarget1.Contains(x.Key))
-                    .OrderByDescending(x => x.Value);
+                    .OrderByDescending(x => x.Value).ToList();
 
                 if(possibleTarget2.Any())
                 {

@@ -1,4 +1,5 @@
-﻿using MU.DataBase;
+﻿using Google.Protobuf;
+using MU.DataBase;
 using MU.Network;
 using MU.Network.Auth;
 using MU.Network.Game;
@@ -929,7 +930,7 @@ namespace MuEmu
             MonstersVP = new List<ushort>();
             ItemsVP = new List<ushort>();
             PlayersVP = new List<Player>();
-            MuHelper = new MuBot(plr);
+            MuHelper = new MuBot(plr, characterDto.MuBotCfg);
             Gens = new Gens(this, characterDto);
             State = ObjectState.Regen;
             CtlCode = (ControlCode)characterDto.CtlCode;
@@ -1012,6 +1013,7 @@ namespace MuEmu
             Spells.SendList();
             MasterLevel.SendInfo();
             Gens.SendMemberInfo();
+            MuHelper.SendConfiguration();
             Program.Experience.SendExpInfo(plr.Session);
             try
             {
@@ -1566,6 +1568,18 @@ namespace MuEmu
                 charDto.Gens.Ranking = Gens.Ranking;
                 charDto.Gens.Class = Gens.Class;
                 charDto.Gens.Contribution = Gens.Contribution;
+                charDto.MuBotCfg = db.MuBotCfgs.SingleOrDefault(x => x.CharacterId == charDto.CharacterId)??new MuBotCfgDto();
+                if (charDto.MuBotCfg.CharacterId == 0)
+                {
+                    charDto.MuBotCfg = new MuBotCfgDto
+                    {
+                        CharacterId = charDto.CharacterId,
+                        Data = new byte[257],
+                    };
+                    db.MuBotCfgs.Add(charDto.MuBotCfg);
+                }
+
+                charDto.MuBotCfg.Data = MuHelper.Configuration.Data;
                 db.Characters.Update(charDto);
                 await db.SaveChangesAsync();
             }
@@ -1593,12 +1607,26 @@ namespace MuEmu
             var manaShield = Spells.BuffList.FirstOrDefault(x => x.State == SkillStates.SoulBarrier);
             if(manaShield != null)
             {
-                if(manaShield.Source != null) manaShield.Source.Mana -= dmgReduce*manaShield.manaSourceDecreaseRate;
+                if (manaShield.Source != null)
+                {
+                    manaShield.Source.Mana -= dmgReduce * 0.1f;
+                    if (manaShield.Source.Mana == 0)
+                    {
+                        Spells.ClearBuffByEffect(SkillStates.SoulBarrier);
+                    }
+                }
             }
             var defense = Spells.BuffList.FirstOrDefault(x => x.State == SkillStates.Defense);
             if(defense != null)
             {
-                if (defense.Source != null) defense.Source.Mana -= manaShield.manaSourceDecrease;
+                if (defense.Source != null)
+                {
+                    defense.Source.Mana -= defense.manaSourceDecrease;
+                    if (defense.Source.Mana == 0)
+                    {
+                        Spells.ClearBuffByEffect(SkillStates.Defense);
+                    }
+                }
             }
 
             return (int)(_base + dmgReduce);
@@ -2151,6 +2179,13 @@ namespace MuEmu
                     @char.LevelUpPoints -= (ushort)res;
                     @char.Strength += (ushort)res;
 
+                    while (res-- > 0)
+                        await Session.SendAsync(new SPointAdd { 
+                            Result = (byte)(0x10 | (byte)PointAdd.Strength),
+                            MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield),
+                            MaxStamina = (ushort)Util.Util.flatStat(@char.MaxStamina),
+                        });
+
 
                     await Session.SendAsync(new SNotice(NoticeType.Blue, "You need relogin"));
                     return;
@@ -2176,7 +2211,14 @@ namespace MuEmu
 
                     @char.LevelUpPoints -= (ushort)res;
                     @char.Agility += (ushort)res;
-                    
+
+                    while (res-- > 0)
+                        await Session.SendAsync(new SPointAdd { 
+                            Result = (byte)(0x10 | (byte)PointAdd.Agility),
+                            MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield),
+                            MaxStamina = (ushort)Util.Util.flatStat(@char.MaxStamina),
+                        });
+
                     await Session.SendAsync(new SNotice(NoticeType.Blue, "You need relogin"));
                     return;
                 }
@@ -2202,6 +2244,13 @@ namespace MuEmu
                     @char.LevelUpPoints -= (ushort)res;
                     @char.Vitality += (ushort)res;
 
+                    while (res-- > 0)
+                        await Session.SendAsync(new SPointAdd { 
+                            Result = (byte)(0x10 | (byte)PointAdd.Vitality), 
+                            MaxLifeAndMana = (ushort)Util.Util.flatStat(@char.MaxHealth),
+                            MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield),
+                            MaxStamina = (ushort)Util.Util.flatStat(@char.MaxStamina),
+                        });
 
                     await Session.SendAsync(new SNotice(NoticeType.Blue, "You need relogin"));
                     return;
@@ -2228,6 +2277,13 @@ namespace MuEmu
                     @char.LevelUpPoints -= (ushort)res;
                     @char.Energy += (ushort)res;
 
+                    while (res-- > 0)
+                        await Session.SendAsync(new SPointAdd { 
+                            Result = (byte)(0x10 | (byte)PointAdd.Energy), 
+                            MaxLifeAndMana = (ushort)Util.Util.flatStat(@char.MaxMana),
+                            MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield),
+                            MaxStamina = (ushort)Util.Util.flatStat(@char.MaxStamina),
+                        });
 
                     await Session.SendAsync(new SNotice(NoticeType.Blue, "You need relogin"));
                     return;
@@ -2253,6 +2309,12 @@ namespace MuEmu
 
                     @char.LevelUpPoints -= (ushort)res;
                     @char.Command += (ushort)res;
+
+                    while (res-- > 0)
+                        await Session.SendAsync(new SPointAdd { 
+                            Result = (byte)(0x10 | (byte)PointAdd.Command),
+                            MaxShield = (ushort)Util.Util.flatStat(@char.MaxShield),
+                        });
 
                     await Session.SendAsync(new SNotice(NoticeType.Blue, "You need relogin"));
                     return;

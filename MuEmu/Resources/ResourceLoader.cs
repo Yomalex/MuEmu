@@ -573,7 +573,7 @@ namespace MuEmu.Resources
             var xml = XmlLoader<MapsDbDto>(Path.Combine(_root, "Maps.xml"));
             foreach(var m in xml.maps.Where(x => x.MinSeason <= Program.Season))
             {
-                yield return new MapInfo(m.Map, m.AttributteFile);
+                yield return new MapInfo(m.Map, _root+m.AttributteFile);
             }
         }
 

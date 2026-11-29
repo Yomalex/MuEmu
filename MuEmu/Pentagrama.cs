@@ -54,9 +54,9 @@ namespace MuEmu
         };
         private PentagramaDto _Info;
 
-        private Pentagrama()
+        private Pentagrama(string _root)
         {
-            _Info = Resources.ResourceLoader.XmlLoader<PentagramaDto>("./Data/PentagramaItems.xml");
+            _Info = Resources.ResourceLoader.XmlLoader<PentagramaDto>(_root+"PentagramaItems.xml");
             _logger.Information("Initialized");
             foreach(var mob in _Info.Monsters)
             {
@@ -82,12 +82,12 @@ namespace MuEmu
             }
         }
 
-        public static void Initialize()
+        public static void Initialize(string _root)
         {
             if (_instance != null)
                 throw new InvalidOperationException();
 
-            _instance = new Pentagrama();
+            _instance = new Pentagrama(_root);
         }
 
         public static Element GetElement()

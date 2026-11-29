@@ -86,5 +86,14 @@ namespace MuEmu.Events
                 await Program.NoEventMapAnoucement("Golden Invasion ends");
             }
         }
+
+        internal void Clear()
+        {
+            foreach(var mob in _goldenMob)
+            {
+                mob.Die -= Gold_Die;
+            }
+            _goldenMob.Clear();
+        }
     }
 }
